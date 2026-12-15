@@ -6,7 +6,7 @@ USERNAME="{{ work_username }}"
 
 usage() {
     cat <<EOF
-Usage: ${0} [--base <branch>] [--update] <ticket-id>
+Usage: ${0} [--base <branch>] [--update] [--dry-run] <ticket-id>
 
 Creates a branch for a Jira ticket, named <username>/<KEY>-<summary>,
 based on a base branch (default: master), and copies the PR description
@@ -16,6 +16,7 @@ Options:
   --base <branch>   Base branch for the new branch (default: master).
                     Use "." for the currently checked-out branch.
   --update          Pull the base branch before creating (ff-only)
+  --dry-run         Only print the branch name; create nothing
   -h, --help        Show this help
 
 Examples:
@@ -35,6 +36,7 @@ EOF
 
 BASE_BRANCH="master"
 UPDATE=false
+DRY_RUN=false
 TICKET_ID=""
 
 # Parse dos argumentos
@@ -56,6 +58,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --update)
             UPDATE=true
+            shift
+            ;;
+        --dry-run)
+            DRY_RUN=true
             shift
             ;;
         -*)
@@ -90,6 +96,15 @@ if [[ "${BASE_BRANCH}" == "." ]]; then
         echo "Error: --base . requires a branch to be checked out (currently in detached HEAD)" >&2
         exit 1
     }
+fi
+
+if [[ "${DRY_RUN}" == true ]]; then
+    json=$(ticket-info "${TICKET_ID}" --json)
+    key=$(echo "${json}" | jq -r '.key')
+    summary=$(echo "${json}" | jq -r '.fields.summary')
+    clean_summary=$(echo "${summary}" | sed -E 's/[^a-zA-Z0-9]+/-/g' | sed 's/^-//;s/-$//')
+    echo "${USERNAME}/${key}-${clean_summary}"
+    exit 0
 fi
 
 git checkout "${BASE_BRANCH}"
