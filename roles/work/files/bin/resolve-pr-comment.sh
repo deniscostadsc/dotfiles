@@ -10,6 +10,8 @@ fi
 thread_id=$1
 
 if [[ "${thread_id}" == REVIEW-* ]]; then
+    # these are not shell variables, they're GraphQL variables
+    # shellcheck disable=SC2016
     gh api graphql -f query='
     mutation($id: ID!) {
       minimizeComment(input: {subjectId: $id, classifier: RESOLVED}) {
@@ -17,11 +19,13 @@ if [[ "${thread_id}" == REVIEW-* ]]; then
           isMinimized
         }
       }
-    }' -f id="${thread_id#REVIEW-}" \
-        | jq -r '"minimized: \(.data.minimizeComment.minimizedComment.isMinimized)"'
+    }' -f id="${thread_id#REVIEW-}" |
+        jq -r '"minimized: \(.data.minimizeComment.minimizedComment.isMinimized)"'
     exit 0
 fi
 
+# these are not shell variables, they're GraphQL variables
+# shellcheck disable=SC2016
 gh api graphql -f query='
 mutation($threadId: ID!) {
   resolveReviewThread(input: {threadId: $threadId}) {
