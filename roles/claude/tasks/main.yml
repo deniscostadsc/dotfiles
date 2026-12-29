@@ -5,14 +5,6 @@
     state: directory
     mode: '755'
 
-- name: Remove stale skill folders
-  ansible.builtin.file:
-    path: "{{ home_folder }}/.claude/skills/{{ item }}"
-    state: absent
-  loop:
-    - pr-review-comments
-    - run-tests-custom
-
 - name: Copy skills
   ansible.builtin.copy:
     src: "files/claude/{{ item }}/"
