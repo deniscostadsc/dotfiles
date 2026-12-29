@@ -15,6 +15,8 @@
     - run-tests-custom
 
 - name: Template update-pr-description skill
+  when:
+    - not skip_secrets | bool
   ansible.builtin.template:
     src: files/claude/update-pr-description/SKILL.md.j2
     dest: "{{ home_folder }}/.claude/skills/update-pr-description/SKILL.md"
