@@ -5,19 +5,51 @@
     state: directory
     mode: '755'
 
+- name: Remove stale skill folders
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/{{ item }}"
+    state: absent
+  loop:
+    - pr-review-comments
+    - run-tests-custom
+
 - name: Copy skills
   ansible.builtin.copy:
-    src: "files/claude/{{ item }}/SKILL.md"
-    dest: "{{ home_folder }}/.claude/skills/{{ item }}/SKILL.md"
+    src: "files/claude/{{ item }}/"
+    dest: "{{ home_folder }}/.claude/skills/{{ item }}/"
     mode: '644'
   loop:
     - pr-review-comments
     - run-tests-custom
 
-- name: Template update-pr-description skill
+- name: Create pr-update-description skill folder
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/pr-update-description"
+    state: directory
+    mode: '755'
+
+- name: Template pr-update-description skill
   when:
     - not skip_secrets | bool
   ansible.builtin.template:
-    src: files/claude/update-pr-description/SKILL.md.j2
-    dest: "{{ home_folder }}/.claude/skills/update-pr-description/SKILL.md"
+    src: files/claude/pr-update-description/SKILL.md.j2
+    dest: "{{ home_folder }}/.claude/skills/pr-update-description/SKILL.md"
     mode: '644'
+
+# TODO: temporary — remove once the old pre-rename skill is gone
+- name: Remove old pre-rename update-pr-description skill
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/update-pr-description"
+    state: absent
+
+# TODO: temporary — remove once the stale nested duplicate skill is gone
+- name: Remove stale nested duplicate pr-review-comments skill
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/pr-review-comments/pr-review-comments"
+    state: absent
+
+# TODO: temporary — remove once the stale nested duplicate skill is gone
+- name: Remove stale nested duplicate run-tests-custom skill
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/run-tests-custom/run-tests-custom"
+    state: absent

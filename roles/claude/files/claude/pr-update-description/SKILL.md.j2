@@ -1,8 +1,8 @@
 ---
-name: update-pr-description
+name: pr-update-description
 description: "Updates the current PR description file and pushes it to GitHub."
 keywords: pr description, pull request description, update pr, pr template
-allowed-tools: Bash(fetch-pr-description), Bash(current-ticket-pr-decription-file), Bash(current-ticket), Bash(ticket-info *), Bash(git diff *), Bash(git log *), Read, Edit, Bash(update-pr-description)
+allowed-tools: Bash(pr-fetch-description), Bash(pr-current-ticket-description-file), Bash(current-ticket), Bash(ticket-info *), Bash(git diff *), Bash(git log *), Read, Edit, Bash(pr-update-description)
 ---
 
 # Update PR Description
@@ -11,13 +11,13 @@ allowed-tools: Bash(fetch-pr-description), Bash(current-ticket-pr-decription-fil
 
 1. **Ensure the description file exists locally** by running:
    ```bash
-   fetch-pr-description
+   pr-fetch-description
    ```
    This fetches the PR description from GitHub if the file doesn't exist yet locally.
 
 1. **Get the description file path** by running:
    ```bash
-   current-ticket-pr-description-file
+   pr-current-ticket-description-file
    ```
 
 1. **Read the file** returned by the command above.
@@ -52,6 +52,6 @@ allowed-tools: Bash(fetch-pr-description), Bash(current-ticket-pr-decription-fil
 
 1. **Push to GitHub** by running:
    ```bash
-   update-pr-description
+   pr-update-description
    ```
    After pushing, output the direct PR view URL (not the edit URL).

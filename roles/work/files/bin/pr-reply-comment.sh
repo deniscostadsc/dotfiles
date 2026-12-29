@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then
-    echo "Usage: reply-pr-comment <thread-id> <body>" >&2
+    echo "Usage: pr-reply-comment <thread-id> <body>" >&2
     exit 1
 fi
 

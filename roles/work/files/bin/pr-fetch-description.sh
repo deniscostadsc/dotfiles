@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-description_file=$(current-ticket-pr-decription-file)
+description_file=$(pr-current-ticket-description-file)
 repository_root=$(git rev-parse --show-toplevel)
 
 # Cleanup: remove description files not modified in over 30 days

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-    echo "Usage: resolve-pr-comment <thread-id | REVIEW-<node-id>>" >&2
+    echo "Usage: pr-resolve-comment <thread-id | REVIEW-<node-id>>" >&2
     exit 1
 fi
 
