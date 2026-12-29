@@ -10,9 +10,10 @@
 	lint \
 	lint-fix \
 	run \
+	run-nonroot \
+	run-nonroot-public \
 	run-public \
-	run-simple \
-	run-user \
+	run-public-nonroot \
 	test
 
 DOCKER_RUN := docker run --rm -v $$(pwd):/code --name
@@ -65,6 +66,23 @@ run:
 		-e @secrets.enc --ask-vault-pass \
 		playbook.yml
 
+run-nonroot:
+	@ansible-playbook \
+		--connection=local \
+		--extra-vars "current_user=$$USER home_folder=$$HOME skip_secrets=false skip_root=true" \
+		-vv \
+		-i inventory.ini \
+		-e @secrets.enc --ask-vault-pass \
+		playbook.yml
+
+run-nonroot-public:
+	@ansible-playbook \
+		--connection=local \
+		--extra-vars "current_user=$$USER home_folder=$$HOME skip_secrets=true skip_root=true" \
+		-vv \
+		-i inventory.ini \
+		playbook.yml
+
 run-public:
 		@ansible-playbook \
 		--connection=local \
@@ -74,22 +92,7 @@ run-public:
 		-i inventory.ini \
 		playbook.yml
 
-run-user:
-	@ansible-playbook \
-		--connection=local \
-		--extra-vars "current_user=$$USER home_folder=$$HOME skip_secrets=false skip_root=true" \
-		-vv \
-		-i inventory.ini \
-		-e @secrets.enc --ask-vault-pass \
-		playbook.yml
-
-run-simple:
-	@ansible-playbook \
-		--connection=local \
-		--extra-vars "current_user=$$USER home_folder=$$HOME skip_secrets=true skip_root=true" \
-		-vv \
-		-i inventory.ini \
-		playbook.yml
+run-public-nonroot: run-nonroot-public # let's make life easier
 
 test: __build_lint_tests
 	@$(DOCKER_RUN) dotfiles-tests tests
