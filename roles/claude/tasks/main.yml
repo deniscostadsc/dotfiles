@@ -1,0 +1,21 @@
+---
+- name: Create ~/.claude/skills/ folder
+  ansible.builtin.file:
+    path: "{{ home_folder }}/.claude/skills/"
+    state: directory
+    mode: '755'
+
+- name: Copy skills
+  ansible.builtin.copy:
+    src: "files/claude/{{ item }}/SKILL.md"
+    dest: "{{ home_folder }}/.claude/skills/{{ item }}/SKILL.md"
+    mode: '644'
+  loop:
+    - pr-review-comments
+    - run-tests-custom
+
+- name: Template update-pr-description skill
+  ansible.builtin.template:
+    src: files/claude/update-pr-description/SKILL.md.j2
+    dest: "{{ home_folder }}/.claude/skills/update-pr-description/SKILL.md"
+    mode: '644'

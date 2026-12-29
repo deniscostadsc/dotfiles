@@ -1,0 +1,57 @@
+---
+name: update-pr-description
+description: "Updates the current PR description file and pushes it to GitHub."
+keywords: pr description, pull request description, update pr, pr template
+allowed-tools: Bash(fetch-pr-description), Bash(current-ticket-pr-decription-file), Bash(current-ticket), Bash(ticket-info *), Bash(git diff *), Bash(git log *), Read, Edit, Bash(update-pr-description)
+---
+
+# Update PR Description
+
+## Steps
+
+1. **Ensure the description file exists locally** by running:
+   ```bash
+   fetch-pr-description
+   ```
+   This fetches the PR description from GitHub if the file doesn't exist yet locally.
+
+1. **Get the description file path** by running:
+   ```bash
+   current-ticket-pr-description-file
+   ```
+
+1. **Read the file** returned by the command above.
+
+1. **Gather context** — only if the file content and the conversation context are not sufficient to update the description confidently. If the user's request is clear and the file already has the relevant info, skip this step. Otherwise, run in parallel:
+   - Ticket info (the WHY): `ticket-info $(current-ticket) --json`
+   - Code changes (the HOW): `git diff origin/master...HEAD --stat` and `git log origin/master...HEAD --oneline`
+
+1. **Edit the file** with whatever the user asked to update, following these guidelines per section:
+
+   **Rationale** — One paragraph explaining WHY the change is needed and WHAT it accomplishes. Keep it concise.
+
+   **Useful things to include** — Always preserve this section. Always add the ticket link as `- https://{{ work_jira_hostname }}/browse/TICKET` where `TICKET` is the output of `current-ticket`. Add any other relevant links (related PRs, design docs, etc.) as additional bullets. Do not remove existing entries. If this PR has a merge dependency, add a checkbox: `- [ ] Must be merged after <PR link>` (unchecked, so it blocks merging until satisfied).
+
+   **Solution** — A bullet list of the core changes only. Do not mention tests (all code should have tests). Keep it to the meaningful functional changes, e.g.:
+   - Added migration for X
+   - Fixed bug Y in file Z
+   - Refactored W to do V
+
+   **Test Plan**
+   - *List the steps to view your change locally*: If the change has a visual surface in the app, write the steps to see it (e.g. seed a patient, go to page X, click Y). If the only way to verify is running tests with no visual surface, write `N/A` with nothing after it.
+   - *If you did not add automated tests, explain why*: Always `N/A` with nothing after it — tests are expected.
+   - *How will you confirm this works after deploy*: Describe what to check in production.
+
+   When a field is `N/A`, write exactly `N/A` — no explanation, no dash, no comment after it.
+
+   **Security Impact** — For each question, answer only `Yes` or `No`. Only add an explanation if the answer is `Yes`.
+
+   **Additional Reviewers** — `N/A` if not applicable.
+
+   Keep all section headers intact. Only fill in or update the content the user asked about.
+
+1. **Push to GitHub** by running:
+   ```bash
+   update-pr-description
+   ```
+   After pushing, output the direct PR view URL (not the edit URL).
