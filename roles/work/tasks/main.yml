@@ -4,22 +4,6 @@
   ansible.builtin.include_tasks:
     file: shared/install_bins.yml
 
-# TODO: temporary — remove once the old pre-rename binaries are gone
-- name: Remove old pre-rename work bin commands
-  when: ansible_distribution == 'MacOSX'
-  ansible.builtin.file:
-    path: "{{ home_folder }}/.bin/{{ item }}"
-    state: absent
-  loop:
-    - current-ticket-pr-decription-file
-    - current-ticket-pr-description-file
-    - fetch-pr-description
-    - list-pr-comments
-    - reply-pr-comment
-    - resolve-pr-comment
-    - show-pr-comment
-    - update-pr-description
-
 - name: Copy work commands that use template
   when:
     - ansible_distribution == 'MacOSX'

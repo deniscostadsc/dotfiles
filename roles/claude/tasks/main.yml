@@ -27,22 +27,3 @@
     src: files/claude/pr-update-description/SKILL.md.j2
     dest: "{{ home_folder }}/.claude/skills/pr-update-description/SKILL.md"
     mode: '644'
-
-# TODO: temporary — remove once the old pre-rename skill is gone
-- name: Remove old pre-rename update-pr-description skill
-  ansible.builtin.file:
-    path: "{{ home_folder }}/.claude/skills/update-pr-description"
-    state: absent
-
-# TODO: temporary — remove once the stale nested duplicate skill is gone
-- name: Remove stale nested duplicate pr-review-comments skill
-  ansible.builtin.file:
-    # yamllint disable-line rule:line-length
-    path: "{{ home_folder }}/.claude/skills/pr-review-comments/pr-review-comments"
-    state: absent
-
-# TODO: temporary — remove once the stale nested duplicate skill is gone
-- name: Remove stale nested duplicate run-tests-custom skill
-  ansible.builtin.file:
-    path: "{{ home_folder }}/.claude/skills/run-tests-custom/run-tests-custom"
-    state: absent
