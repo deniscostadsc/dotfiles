@@ -37,6 +37,7 @@
 # TODO: temporary — remove once the stale nested duplicate skill is gone
 - name: Remove stale nested duplicate pr-review-comments skill
   ansible.builtin.file:
+    # yamllint disable-line rule:line-length
     path: "{{ home_folder }}/.claude/skills/pr-review-comments/pr-review-comments"
     state: absent
 
