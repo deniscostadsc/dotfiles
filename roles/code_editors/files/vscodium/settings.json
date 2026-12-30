@@ -1,0 +1,11 @@
+{
+    "editor.minimap.enabled": false,
+    "security.workspace.trust.untrustedFiles": "open",
+    "files.autoSave": "afterDelay",
+    "workbench.colorTheme": "Dracula",
+    "window.zoomLevel": 1,
+    "editor.accessibilitySupport": "off",
+    "shellcheck.useWorkspaceRootAsCwd": true,
+    "makefile.configureOnOpen": false,
+    "git.openRepositoryInParentFolders": "never"
+}

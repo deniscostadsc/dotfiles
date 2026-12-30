@@ -8,3 +8,47 @@
       package: "visual-studio",
       folder: "/Applications/Visual Studio Code.app/"
     }
+    - {
+      package: "vscodium",
+      folder: "/Applications/VSCodium.app/"
+    }
+
+- name: Set editor user folders
+  ansible.builtin.set_fact:
+    code_editors_user_folders:
+      vscode:
+        dir: "{{ 'Library/Application Support/Code/User' if ansible_distribution == 'MacOSX' else '.config/Code/User' }}"  # yamllint disable-line rule:line-length
+        cli: code
+      vscodium:
+        dir: "{{ 'Library/Application Support/VSCodium/User' if ansible_distribution == 'MacOSX' else '.config/VSCodium/User' }}"  # yamllint disable-line rule:line-length
+        cli: codium
+
+- name: Copy editor configs
+  ansible.builtin.copy:
+    src: "{{ role_path }}/files/{{ item.0 }}/{{ item.1 }}"
+    dest: "{{ home_folder }}/{{ code_editors_user_folders[item.0].dir }}/"
+    mode: preserve
+  loop: "{{ code_editors_user_folders.keys() | list | product(['settings.json', 'keybindings.json', 'snippets']) | list }}"  # yamllint disable-line rule:line-length
+  loop_control:
+    label: "{{ item.0 }} {{ item.1 }}"
+  when: fileglob_result | length > 0
+  vars:
+    # yamllint disable rule:line-length
+    fileglob_result: "{{ lookup('ansible.builtin.fileglob', role_path ~ '/files/' ~ item.0 ~ '/' ~ item.1, errors='ignore') }}"
+    # yamllint enable rule:line-length
+
+- name: Install editor extensions
+  # yamllint disable rule:line-length
+  ansible.builtin.shell: |
+    cli="{{ code_editors_user_folders[item].cli }}"
+    extensions_file="{{ role_path }}/files/{{ item }}/extensions.txt"
+    command -v "$cli" >/dev/null 2>&1 || { echo "warn: $cli CLI not found"; exit 0; }
+    [ -f "$extensions_file" ] || { echo "warn: $extensions_file not found"; exit 0; }
+    while read -r extension; do
+    "$cli" --install-extension "$extension" || echo "warn: $extension not installed"
+    done < "$extensions_file"
+  # yamllint enable rule:line-length
+  loop: "{{ code_editors_user_folders.keys() | list }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: false
